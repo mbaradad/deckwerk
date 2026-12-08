@@ -85,7 +85,7 @@ describe('speaker view layout controls', () => {
     expect(readSpeakerLayout(window.localStorage).sidebar).toBeNull();
   });
 
-  it('drags the notes splitter to set the notes height, and lets the clocks give way', () => {
+  it('drags the notes splitter to set the notes height, and lets the next-slide preview give way', () => {
     open();
     const sidebar = host.querySelector('.speaker-sidebar')!;
     const split = host.querySelector<HTMLElement>('.speaker-split-rows')!;
@@ -94,7 +94,8 @@ describe('speaker view layout controls', () => {
     split.dispatchEvent(pointer('pointermove', { clientY: 400 }));
     split.dispatchEvent(pointer('pointerup', { clientY: 400 }));
     expect(host.style.getPropertyValue('--speaker-notes-row')).toBe('60.00%');
-    expect(host.style.getPropertyValue('--speaker-timers-row')).toBe('minmax(0, 1fr)');
+    expect(host.style.getPropertyValue('--speaker-next-row')).toBe('minmax(0, 1fr)');
+    expect(host.classList.contains('speaker-notes-sized')).toBe(true);
   });
 
   it('nudges a focused splitter with the arrows without changing slides', () => {
@@ -109,6 +110,6 @@ describe('speaker view layout controls', () => {
 
   it('ignores a corrupt stored layout', () => {
     window.localStorage.setItem(SPEAKER_LAYOUT_STORAGE_KEY, '{"sidebar":"wide","notes":5,"font":1000}');
-    expect(readSpeakerLayout(window.localStorage)).toEqual({ sidebar: null, notes: 0.85, font: FONT_LIMITS.max });
+    expect(readSpeakerLayout(window.localStorage)).toEqual({ sidebar: null, notes: 0.75, font: FONT_LIMITS.max });
   });
 });

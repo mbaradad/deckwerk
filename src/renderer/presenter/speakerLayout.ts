@@ -26,7 +26,7 @@ export interface SpeakerLayoutState {
 }
 
 export const SIDEBAR_LIMITS = { min: 0.18, max: 0.7 };
-export const NOTES_LIMITS = { min: 0.12, max: 0.85 };
+export const NOTES_LIMITS = { min: 0.12, max: 0.75 };
 export const FONT_LIMITS = { min: 12, max: 72, step: 2 };
 const KEY_STEP = 0.02;
 const FINE_STEP = 0.005;
@@ -119,11 +119,13 @@ export function bindSpeakerLayout(elements: SpeakerLayoutElements): SpeakerLayou
     else style.setProperty('--speaker-sidebar-width', `${(state.sidebar * 100).toFixed(2)}%`);
     if (state.notes === null) {
       style.removeProperty('--speaker-notes-row');
-      style.removeProperty('--speaker-timers-row');
+      style.removeProperty('--speaker-next-row');
+      host.classList.remove('speaker-notes-sized');
     } else {
       style.setProperty('--speaker-notes-row', `${(state.notes * 100).toFixed(2)}%`);
-      // With the notes at a set height the clocks give way, not the notes.
-      style.setProperty('--speaker-timers-row', 'minmax(0, 1fr)');
+      // With the notes at a set height the next-slide preview gives way; the clocks keep their size.
+      style.setProperty('--speaker-next-row', 'minmax(0, 1fr)');
+      host.classList.add('speaker-notes-sized');
     }
     if (state.font === null) style.removeProperty('--speaker-notes-font');
     else style.setProperty('--speaker-notes-font', `${state.font}px`);
