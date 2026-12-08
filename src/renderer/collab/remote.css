@@ -88,6 +88,7 @@
 
 /* A phone upright: the slide, then the next one beside the clocks, then the notes. */
 @media (max-width: 700px) {
+  .remote-view .speaker-split { display: none; }
   .remote-view .speaker-view { gap: 10px; }
   .remote-view .speaker-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
   .remote-view .current-panel { grid-template-rows: 26px auto; }
@@ -109,6 +110,7 @@
 
 /* A phone on its side: slide on the left, next slide, clocks and notes on the right. */
 @media (max-height: 500px) and (orientation: landscape) {
+  .remote-view .speaker-split { display: none; }
   .remote-view .speaker-view { gap: 8px; }
   .remote-view .speaker-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; }
   .remote-view .current-panel { grid-template-rows: 24px minmax(0, 1fr); }

@@ -8,6 +8,7 @@ import { prepareCodeBlocks } from '../player/codeRender.js';
 import { applyStaticSlideState } from '../player/staticState.js';
 import { formatElapsed, formatWallClock, presentationLabel } from './model.js';
 import { videoRateChangeForKey } from '../player/videoRate.js';
+import { bindSpeakerLayout } from './speakerLayout.js';
 
 /**
  * Speaker View: current and next slide, speaker notes, build position, presentation and slide
@@ -66,6 +67,7 @@ const MARKUP = `
       <div class="panel-heading"><h2>Current slide</h2><div class="speaker-position">Slide 1</div></div>
       <div class="speaker-current preview"></div>
     </div>
+    <div class="speaker-split speaker-split-columns" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="18" aria-valuemax="70" aria-label="Resize slide and notes columns" title="Drag to resize. Double-click to reset."></div>
     <aside class="speaker-sidebar">
       <div class="preview-panel next-panel">
         <h2>Next slide</h2>
@@ -76,8 +78,16 @@ const MARKUP = `
         <div class="presenter-clock slide-clock"><span>Current slide</span><strong class="speaker-slide-timer">00:00</strong></div>
         <div class="presenter-clock wall-clock"><span>Local time</span><strong class="speaker-wall-clock">--:--</strong></div>
       </section>
+      <div class="speaker-split speaker-split-rows" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="12" aria-valuemax="85" aria-label="Resize notes height" title="Drag to resize. Double-click to reset."></div>
       <section class="notes-panel" aria-label="Speaker notes">
-        <h2>Notes</h2>
+        <div class="panel-heading notes-heading">
+          <h2>Notes</h2>
+          <div class="notes-font" role="group" aria-label="Notes text size">
+            <button type="button" class="speaker-notes-smaller" title="Smaller notes text (Ctrl/Cmd −)" aria-label="Smaller notes text">A−</button>
+            <span class="speaker-notes-size" title="Double-click to reset"></span>
+            <button type="button" class="speaker-notes-larger" title="Larger notes text (Ctrl/Cmd +)" aria-label="Larger notes text">A+</button>
+          </div>
+        </div>
         <textarea class="speaker-notes" aria-label="Speaker notes for the current slide" placeholder="Notes for this slide…" spellcheck="true"></textarea>
       </section>
     </aside>
@@ -124,6 +134,7 @@ export function createSpeakerView(options: SpeakerViewOptions): SpeakerView {
   const gridButton = pick<HTMLButtonElement>('.speaker-grid');
   const layout = pick('.speaker-layout');
   const footer = pick('footer');
+  const sidebar = pick('.speaker-sidebar');
   if (options.endLabel) end.textContent = options.endLabel;
   for (const action of options.extraActions ?? []) end.before(action);
 
@@ -351,6 +362,29 @@ export function createSpeakerView(options: SpeakerViewOptions): SpeakerView {
   tick();
   const clock = setInterval(tick, 250);
 
+  // Re-fit the two previews in place while a splitter moves: cheaper than a re-render.
+  function rescalePreviews(): void {
+    if (!deck) return;
+    for (const target of [currentHost, nextHost]) {
+      const stage = target.querySelector<HTMLElement>('.stage');
+      if (!stage) continue;
+      const bounds = target.getBoundingClientRect();
+      applyStageScale(stage, deck, { w: bounds.width, h: bounds.height });
+    }
+  }
+  const sizing = bindSpeakerLayout({
+    host,
+    layout,
+    sidebar,
+    columnSplit: pick('.speaker-split-columns'),
+    rowSplit: pick('.speaker-split-rows'),
+    notes,
+    smaller: pick<HTMLButtonElement>('.speaker-notes-smaller'),
+    larger: pick<HTMLButtonElement>('.speaker-notes-larger'),
+    sizeLabel: pick('.speaker-notes-size'),
+    onResize: rescalePreviews,
+  });
+
   return {
     setDeck(next) {
       commitNotes();
@@ -389,6 +423,7 @@ export function createSpeakerView(options: SpeakerViewOptions): SpeakerView {
     destroy() {
       commitNotes();
       clearInterval(clock);
+      sizing.destroy();
       clearOverview();
       theme?.remove();
       theme = null;
